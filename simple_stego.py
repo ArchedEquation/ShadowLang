@@ -3,7 +3,6 @@ Multiple steganography encoding methods
 Supports: Zero-Width, Whitespace, and Synonym-based encoding
 """
 import re
-import random
 
 
 class StegoEncoder:
@@ -73,7 +72,7 @@ class WhitespaceEncoder(StegoEncoder):
     """Encode using whitespace patterns (spaces vs tabs)"""
     
     def embed(self, cover_text: str, secret_bits: str) -> str:
-        """Embed using space/tab patterns after words"""
+        """Embed using space/double-space patterns after words"""
         words = cover_text.split()
         result = []
         bit_index = 0
@@ -81,15 +80,16 @@ class WhitespaceEncoder(StegoEncoder):
         for i, word in enumerate(words):
             result.append(word)
             
-            if bit_index < len(secret_bits) and i < len(words) - 1:
-                # Use single space for '0', double space for '1'
-                if secret_bits[bit_index] == '0':
-                    result.append(' ')
+            if i < len(words) - 1:  # Not the last word
+                if bit_index < len(secret_bits):
+                    # Use single space for '0', double space for '1'
+                    if secret_bits[bit_index] == '0':
+                        result.append(' ')
+                    else:
+                        result.append('  ')  # Double space
+                    bit_index += 1
                 else:
-                    result.append('  ')  # Double space
-                bit_index += 1
-            elif i < len(words) - 1:
-                result.append(' ')
+                    result.append(' ')  # Normal space if no more bits
         
         return ''.join(result)
     
@@ -97,16 +97,29 @@ class WhitespaceEncoder(StegoEncoder):
         """Extract from whitespace patterns"""
         bits = []
         i = 0
+        in_word = False
         
-        while i < len(stego_text) - 1:
-            if stego_text[i].isspace():
-                # Check if it's a double space
-                if i + 1 < len(stego_text) and stego_text[i + 1] == ' ':
-                    bits.append('1')
-                    i += 2
-                else:
-                    bits.append('0')
+        while i < len(stego_text):
+            char = stego_text[i]
+            
+            if not char.isspace():
+                in_word = True
+                i += 1
+            elif in_word:  # Just finished a word, check spacing
+                in_word = False
+                space_count = 0
+                
+                # Count consecutive spaces
+                while i < len(stego_text) and stego_text[i] == ' ':
+                    space_count += 1
                     i += 1
+                
+                # Encode bit based on space count
+                if space_count > 0:
+                    if space_count == 1:
+                        bits.append('0')
+                    else:  # 2 or more spaces
+                        bits.append('1')
             else:
                 i += 1
         
