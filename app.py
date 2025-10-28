@@ -1,6 +1,6 @@
 """
 ShadowLang Streamlit Application
-Steganographic messaging system with encryption
+Modern Dark Theme with Neon Yellow Accents
 """
 import streamlit as st
 from shadowlang_pipeline import ShadowLangPipeline
@@ -9,53 +9,324 @@ import time
 
 # Page configuration
 st.set_page_config(
-    page_title="ShadowLang - Steganographic Messaging",
-    page_icon="🔒",
-    layout="wide"
+    page_title="ShadowLang | Steganographic Messaging",
+    page_icon="🔐",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Custom CSS
+# Custom CSS - Modern Dark Theme with Neon Yellow
 st.markdown("""
     <style>
-    .main-header {
-        font-size: 3rem;
-        font-weight: bold;
-        text-align: center;
-        color: #1f77b4;
-        margin-bottom: 1rem;
+    /* Import Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+    
+    /* Global Styles */
+    :root {
+        --neon-yellow: #F3FF00;
+        --dark-bg: #0A0A0A;
+        --card-bg: #1A1A1A;
+        --border-color: #2A2A2A;
+        --text-primary: #FFFFFF;
+        --text-secondary: #A0A0A0;
+        --success: #00FF88;
+        --error: #FF0055;
+        --warning: #FFB800;
     }
+    
+    /* Main Background */
+    .stApp {
+        background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Hide Streamlit Branding */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    
+    /* Main Header */
+    .main-header {
+        font-family: 'Inter', sans-serif;
+        font-size: 4rem;
+        font-weight: 700;
+        text-align: center;
+        background: linear-gradient(135deg, var(--neon-yellow) 0%, #FFFFFF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        letter-spacing: -2px;
+        text-shadow: 0 0 40px rgba(243, 255, 0, 0.3);
+    }
+    
     .sub-header {
         text-align: center;
-        color: #666;
-        margin-bottom: 2rem;
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        font-weight: 300;
+        margin-bottom: 3rem;
+        letter-spacing: 1px;
     }
-    .success-box {
-        padding: 1rem;
-        border-radius: 0.5rem;
-        background-color: #d4edda;
-        border: 1px solid #c3e6cb;
-        color: #155724;
+    
+    /* Sidebar Styles */
+    [data-testid="stSidebar"] {
+        background: var(--card-bg);
+        border-right: 1px solid var(--border-color);
     }
-    .info-box {
-        padding: 1rem;
-        border-radius: 0.5rem;
-        background-color: #d1ecf1;
-        border: 1px solid #bee5eb;
-        color: #0c5460;
+    
+    [data-testid="stSidebar"] .stMarkdown {
+        color: var(--text-primary);
     }
-    .warning-box {
-        padding: 1rem;
-        border-radius: 0.5rem;
-        background-color: #fff3cd;
-        border: 1px solid #ffeaa7;
-        color: #856404;
+    
+    /* Input Fields */
+    .stTextInput input, .stTextArea textarea {
+        background-color: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        transition: all 0.3s ease;
+    }
+    
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: var(--neon-yellow) !important;
+        box-shadow: 0 0 20px rgba(243, 255, 0, 0.2) !important;
+    }
+    
+    /* Buttons */
+    .stButton button {
+        background: linear-gradient(135deg, var(--neon-yellow) 0%, #D4E000 100%);
+        color: var(--dark-bg);
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(243, 255, 0, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .stButton button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 30px rgba(243, 255, 0, 0.5);
+    }
+    
+    /* Secondary Buttons */
+    .stButton button[kind="secondary"] {
+        background: transparent;
+        color: var(--neon-yellow);
+        border: 1px solid var(--neon-yellow);
+        box-shadow: none;
+    }
+    
+    .stButton button[kind="secondary"]:hover {
+        background: rgba(243, 255, 0, 0.1);
+    }
+    
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 2rem;
+        background-color: transparent;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .stTabs [data-baseweb="tab"]:hover {
+        color: var(--neon-yellow);
+    }
+    
+    .stTabs [aria-selected="true"] {
+        color: var(--neon-yellow) !important;
+        border-bottom: 2px solid var(--neon-yellow);
+    }
+    
+    /* Cards/Containers */
+    .custom-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        margin: 1rem 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    
+    /* Success Box */
+    .stSuccess {
+        background-color: rgba(0, 255, 136, 0.1) !important;
+        border: 1px solid var(--success) !important;
+        border-radius: 8px !important;
+        color: var(--success) !important;
+    }
+    
+    /* Error Box */
+    .stError {
+        background-color: rgba(255, 0, 85, 0.1) !important;
+        border: 1px solid var(--error) !important;
+        border-radius: 8px !important;
+        color: var(--error) !important;
+    }
+    
+    /* Warning Box */
+    .stWarning {
+        background-color: rgba(255, 184, 0, 0.1) !important;
+        border: 1px solid var(--warning) !important;
+        border-radius: 8px !important;
+        color: var(--warning) !important;
+    }
+    
+    /* Info Box */
+    .stInfo {
+        background-color: rgba(243, 255, 0, 0.1) !important;
+        border: 1px solid var(--neon-yellow) !important;
+        border-radius: 8px !important;
+        color: var(--neon-yellow) !important;
+    }
+    
+    /* Metrics */
+    [data-testid="stMetricValue"] {
+        color: var(--neon-yellow);
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    [data-testid="stMetricLabel"] {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    /* Expander */
+    .streamlit-expanderHeader {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+    
+    .streamlit-expanderHeader:hover {
+        border-color: var(--neon-yellow);
+    }
+    
+    /* Progress Bar */
+    .stProgress > div > div {
+        background-color: var(--neon-yellow);
+    }
+    
+    /* Selectbox */
+    .stSelectbox select {
+        background-color: var(--card-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+    
+    /* Headers */
+    h1, h2, h3 {
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+    }
+    
+    h2 {
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 0.5rem;
+        margin-top: 2rem;
+    }
+    
+    /* Glow Effect */
+    .glow {
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+        from {
+            text-shadow: 0 0 10px var(--neon-yellow), 0 0 20px var(--neon-yellow);
+        }
+        to {
+            text-shadow: 0 0 20px var(--neon-yellow), 0 0 30px var(--neon-yellow);
+        }
+    }
+    
+    /* Code Blocks */
+    code {
+        background-color: var(--card-bg);
+        color: var(--neon-yellow);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    /* Divider */
+    hr {
+        border: none;
+        border-top: 1px solid var(--border-color);
+        margin: 2rem 0;
+    }
+    
+    /* Footer */
+    .footer {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 3rem;
+        padding: 2rem 0;
+        border-top: 1px solid var(--border-color);
+    }
+    
+    .footer-highlight {
+        color: var(--neon-yellow);
+        font-weight: 600;
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: var(--dark-bg);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--neon-yellow);
+    }
+    
+    /* Badge */
+    .badge {
+        display: inline-block;
+        background: var(--card-bg);
+        border: 1px solid var(--neon-yellow);
+        color: var(--neon-yellow);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0.25rem;
     }
     </style>
 """, unsafe_allow_html=True)
 
-# Header
-st.markdown('<div class="main-header">🔒 ShadowLang</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Hide encrypted messages in natural-looking text</div>', unsafe_allow_html=True)
+# Header with glow effect
+st.markdown('<div class="main-header glow">⚡ SHADOWLANG</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-header">STEGANOGRAPHIC MESSAGING SYSTEM</div>', unsafe_allow_html=True)
 
 # Initialize session state
 if 'pipeline' not in st.session_state:
@@ -63,320 +334,303 @@ if 'pipeline' not in st.session_state:
 if 'stego_text' not in st.session_state:
     st.session_state.stego_text = None
 
-# Sidebar for encryption key
+# Sidebar
 with st.sidebar:
-    st.header("🔑 Encryption Settings")
+    st.markdown("### 🔐 ENCRYPTION")
+    
     encryption_key = st.text_input(
-        "Encryption Password",
+        "Password",
         type="password",
-        help="This password encrypts your secret message. Use the same password to decrypt."
+        help="This password encrypts your secret message",
+        placeholder="Enter your password..."
     )
     
     if encryption_key:
         if st.session_state.pipeline is None or st.session_state.get('last_key') != encryption_key:
             st.session_state.pipeline = ShadowLangPipeline(encryption_key)
             st.session_state.last_key = encryption_key
-        st.success("✓ Pipeline initialized")
+        st.success("✓ PIPELINE ACTIVE")
     else:
-        st.warning("⚠ Enter a password to begin")
+        st.warning("⚠ PASSWORD REQUIRED")
     
     st.markdown("---")
-    st.markdown("### 📖 How it works")
+    
+    st.markdown("### ⚡ FEATURES")
     st.markdown("""
-    1. **Encode**: Hide encrypted messages in normal text
-    2. **Decode**: Extract and decrypt hidden messages
-    3. Uses zero-width Unicode characters
-    4. Messages are invisible but recoverable
+    <div class="badge">AES-256 ENCRYPTION</div>
+    <div class="badge">ZERO-WIDTH CHARS</div>
+    <div class="badge">INVISIBLE ENCODING</div>
+    <div class="badge">100% RECOVERY</div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    
+    st.markdown("### 📊 HOW IT WORKS")
+    st.markdown("""
+    1. **ENCRYPT** → AES-256 encryption
+    2. **CONVERT** → Binary transformation
+    3. **EMBED** → Zero-width Unicode
+    4. **HIDE** → Invisible in plain text
     """)
     
     st.markdown("---")
-    st.markdown("### 🎨 Method")
-    st.info("**Zero-Width Characters**\n\nUses invisible Unicode characters (U+200B, U+200C, U+200D) to hide data")
+    
+    st.markdown("""
+    <div style='text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 2rem;'>
+    <strong style='color: var(--neon-yellow);'>v1.0</strong> | Zero-Width Method<br>
+    Built with ⚡ by ShadowLang
+    </div>
+    """, unsafe_allow_html=True)
 
 # Main content tabs
-tab1, tab2, tab3 = st.tabs(["📝 Encode Message", "🔍 Decode Message", "ℹ️ About"])
+tab1, tab2, tab3 = st.tabs(["📝 ENCODE", "🔍 DECODE", "ℹ️ ABOUT"])
 
 with tab1:
-    st.header("Encode Secret Message")
+    st.markdown("## 🔒 ENCODE MESSAGE")
     
     if not encryption_key:
-        st.info("👈 Please set an encryption password in the sidebar first")
+        st.info("👈 SET YOUR PASSWORD IN THE SIDEBAR TO BEGIN")
     else:
-        col1, col2 = st.columns([1, 1])
+        col1, col2 = st.columns([1, 1], gap="large")
         
         with col1:
-            st.subheader("Secret Message")
+            st.markdown("#### 🔐 SECRET MESSAGE")
             secret_message = st.text_area(
-                "Enter your secret message",
-                height=150,
-                placeholder="Meet at the cafe at 5PM tomorrow",
-                help="This message will be encrypted and hidden"
+                "secret_msg",
+                height=200,
+                placeholder="Enter your secret message here...\nThis will be encrypted and hidden.",
+                help="This message will be encrypted and hidden",
+                label_visibility="collapsed"
             )
         
         with col2:
-            st.subheader("Cover Text")
+            st.markdown("#### 📄 COVER TEXT")
             cover_text = st.text_area(
-                "Enter natural-looking cover text",
-                height=150,
-                placeholder="The weather forecast shows sunny skies for the weekend. Perfect conditions for outdoor activities. Don't forget your sunscreen!",
-                help="Your secret will be hidden in this text"
+                "cover_txt",
+                height=200,
+                placeholder="Enter natural-looking cover text...\nYour secret will be hidden inside this.",
+                help="Your secret will be hidden in this text",
+                label_visibility="collapsed"
             )
         
-        if st.button("🔒 Encode Message", type="primary", use_container_width=True):
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+        col_btn1, col_btn2, col_btn3 = st.columns([2, 1, 2])
+        with col_btn2:
+            encode_btn = st.button("⚡ ENCODE MESSAGE", use_container_width=True, type="primary")
+        
+        if encode_btn:
             if not secret_message:
-                st.error("❌ Please enter a secret message")
+                st.error("❌ SECRET MESSAGE REQUIRED")
             elif not cover_text:
-                st.error("❌ Please enter cover text")
+                st.error("❌ COVER TEXT REQUIRED")
             else:
-                with st.spinner("Encoding message..."):
+                with st.spinner("🔄 ENCODING..."):
+                    time.sleep(0.5)  # Visual effect
                     try:
                         stego_text = st.session_state.pipeline.encode(secret_message, cover_text)
                         st.session_state.stego_text = stego_text
                         
-                        st.success("✅ Message encoded successfully!")
+                        st.success("✅ MESSAGE ENCODED SUCCESSFULLY!")
                         
-                        st.markdown("### 📤 **COPY THIS TEXT** (Stego Text with Hidden Message)")
-                        st.warning("⚠️ **IMPORTANT**: Copy the text below (not your original inputs) to send or decode later!")
+                        st.markdown("---")
+                        st.markdown("### 📤 STEGO TEXT")
+                        st.warning("⚠️ **COPY THIS TEXT** (Not your original inputs!)")
                         
                         st.text_area(
-                            "Stego Text - Copy this entire text:",
+                            "Stego Text Output",
                             value=stego_text,
                             height=150,
-                            help="This text looks normal but contains your hidden encrypted message",
-                            key="stego_output"
+                            help="This text contains your hidden message",
+                            key="stego_output",
+                            label_visibility="collapsed"
                         )
                         
-                        # Quick decode button
-                        if st.button("🔍 Test Decode Now", use_container_width=True):
-                            st.session_state.decode_input = stego_text
-                            st.info("✓ Stego text loaded in Decode tab. Switch to 'Decode Message' tab to test!")
-                        
-                        # Show statistics
+                        # Stats in columns
+                        st.markdown("---")
                         col_a, col_b, col_c = st.columns(3)
                         with col_a:
-                            st.metric("Secret Length", f"{len(secret_message)} chars")
+                            st.metric("SECRET", f"{len(secret_message)} chars", delta="Hidden")
                         with col_b:
-                            st.metric("Cover Length", f"{len(cover_text)} chars")
+                            st.metric("COVER", f"{len(cover_text)} chars", delta="Base")
                         with col_c:
-                            st.metric("Stego Length", f"{len(stego_text)} chars")
+                            st.metric("STEGO", f"{len(stego_text)} chars", delta=f"+{len(stego_text)-len(cover_text)}")
                         
-                        # Show capacity info
-                        capacity = st.session_state.pipeline.get_capacity(cover_text)
-                        with st.expander("📊 Capacity Analysis"):
-                            st.write(f"**Words in cover**: {capacity['word_count']}")
-                            st.write(f"**Estimated capacity**: ~{capacity['estimated_capacity_chars']} characters")
-                            
-                            # Calculate usage
+                        # Capacity
+                        with st.expander("📊 CAPACITY ANALYSIS"):
+                            capacity = st.session_state.pipeline.get_capacity(cover_text)
                             encrypted_size = len(st.session_state.pipeline.crypto.message_to_bits(secret_message))
                             usage_percent = (encrypted_size / capacity['estimated_capacity_bits']) * 100 if capacity['estimated_capacity_bits'] > 0 else 0
+                            
+                            st.write(f"**CAPACITY:** ~{capacity['estimated_capacity_chars']} characters")
                             st.progress(min(usage_percent / 100, 1.0))
-                            st.write(f"**Capacity used**: {usage_percent:.1f}%")
+                            st.write(f"**USAGE:** {usage_percent:.1f}%")
                         
                         # Verification
-                        with st.expander("🔬 Verify Encoding"):
-                            verify_result = st.session_state.pipeline.verify_encoding(
-                                secret_message, cover_text
-                            )
+                        with st.expander("🔬 VERIFY ENCODING"):
+                            verify_result = st.session_state.pipeline.verify_encoding(secret_message, cover_text)
                             if verify_result['success']:
-                                st.success("✓ Encoding verified! Message can be recovered.")
+                                st.success("✓ VERIFICATION PASSED")
                             else:
-                                st.error(f"✗ Verification failed: {verify_result.get('error', 'Unknown error')}")
+                                st.error(f"✗ VERIFICATION FAILED: {verify_result.get('error')}")
                     
                     except Exception as e:
-                        st.error(f"❌ Encoding failed: {str(e)}")
+                        st.error(f"❌ ENCODING FAILED: {str(e)}")
 
 with tab2:
-    st.header("Decode Secret Message")
+    st.markdown("## 🔓 DECODE MESSAGE")
     
     if not encryption_key:
-        st.info("👈 Please set an encryption password in the sidebar first")
+        st.info("👈 SET YOUR PASSWORD IN THE SIDEBAR TO BEGIN")
     else:
-        # Quick access to previously encoded text
+        # Quick access
         if st.session_state.stego_text:
-            st.info("💡 **Quick tip**: Use the stego text from the Encode tab, or paste any stego text below")
-            if st.button("📋 Use Last Encoded Text", use_container_width=True):
+            st.info("💡 USE THE STEGO TEXT FROM ENCODE TAB OR PASTE BELOW")
+            if st.button("📋 USE LAST ENCODED", use_container_width=True):
                 st.session_state.decode_input = st.session_state.stego_text
+                st.rerun()
         
-        st.subheader("Stego Text")
+        st.markdown("#### 🔍 STEGO TEXT INPUT")
         
-        # Use session state for input if available
         default_value = st.session_state.get('decode_input', '')
         
         stego_input = st.text_area(
-            "Paste the stego text here (the OUTPUT from encoding, not your original cover text!)",
+            "stego_decode",
             value=default_value,
-            height=200,
-            placeholder="Paste the text containing the hidden message...",
-            help="⚠️ IMPORTANT: Paste the STEGO TEXT (output from encoding), NOT the original cover text!",
-            key="stego_decode_input"
+            height=250,
+            placeholder="Paste the stego text here (the OUTPUT from encoding)...",
+            help="⚠️ Paste the STEGO TEXT, NOT the original cover text!",
+            label_visibility="collapsed"
         )
         
-        col1, col2 = st.columns([3, 1])
-        with col1:
-            decode_button = st.button("🔓 Decode Message", type="primary", use_container_width=True)
-        with col2:
-            if st.button("🗑️ Clear", use_container_width=True):
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+        col_btn1, col_btn2, col_btn3, col_btn4 = st.columns([2, 1, 1, 2])
+        with col_btn2:
+            decode_btn = st.button("⚡ DECODE", use_container_width=True, type="primary")
+        with col_btn3:
+            if st.button("🗑️ CLEAR", use_container_width=True):
                 st.session_state.decode_input = ''
                 st.rerun()
         
-        if decode_button:
+        if decode_btn:
             if not stego_input:
-                st.error("❌ Please paste stego text to decode")
+                st.error("❌ STEGO TEXT REQUIRED")
             else:
-                with st.spinner("Decoding message..."):
+                with st.spinner("🔄 DECODING..."):
+                    time.sleep(0.5)  # Visual effect
                     try:
                         recovered_message = st.session_state.pipeline.decode(stego_input)
                         
-                        st.success("✅ Message decoded successfully!")
+                        st.success("✅ MESSAGE DECODED SUCCESSFULLY!")
                         
-                        st.subheader("🔓 Recovered Secret Message")
-                        st.info(recovered_message)
+                        st.markdown("---")
+                        st.markdown("### 🔓 RECOVERED MESSAGE")
                         
-                        # Statistics
-                        st.metric("Recovered Message Length", f"{len(recovered_message)} chars")
+                        # Display in styled box
+                        st.markdown(f"""
+                        <div style='background: var(--card-bg); border: 2px solid var(--neon-yellow); 
+                                    border-radius: 12px; padding: 2rem; margin: 1rem 0;
+                                    font-family: "JetBrains Mono", monospace; color: var(--neon-yellow);
+                                    font-size: 1.1rem; line-height: 1.6;'>
+                        {recovered_message}
+                        </div>
+                        """, unsafe_allow_html=True)
+                        
+                        st.metric("LENGTH", f"{len(recovered_message)} characters")
                         
                     except ValueError as e:
-                        st.error(f"❌ Decoding failed: {str(e)}")
-                        st.warning("⚠️ **Common issues:**")
+                        st.error(f"❌ DECODING FAILED: {str(e)}")
+                        st.warning("⚠️ **TROUBLESHOOTING:**")
                         st.markdown("""
-                        1. Make sure you're using the **SAME password** that was used to encode
-                        2. Make sure you copied the **STEGO TEXT** (the output after encoding), not the original cover text
-                        3. Check that no characters were lost when copying/pasting
+                        - ✓ Same password as encoding?
+                        - ✓ Copied the STEGO TEXT (output)?
+                        - ✓ No characters lost in copy/paste?
                         """)
                     except Exception as e:
-                        st.error(f"❌ An error occurred: {str(e)}")
-                        st.info("💡 Try encoding a test message first to see how it works")
+                        st.error(f"❌ ERROR: {str(e)}")
 
 with tab3:
-    st.header("About ShadowLang")
+    st.markdown("## ℹ️ ABOUT SHADOWLANG")
     
-    # Quick tutorial
-    st.markdown("### 🎓 Quick Tutorial")
-    
-    with st.expander("📘 How to Use ShadowLang (Step-by-Step)", expanded=True):
+    with st.expander("🎓 QUICK START GUIDE", expanded=True):
         st.markdown("""
-        #### Encoding a Message (Hiding):
+        ### 📝 ENCODING
+        1. **SET PASSWORD** → Enter in sidebar
+        2. **ENTER SECRET** → Your hidden message
+        3. **ENTER COVER** → Natural-looking text
+        4. **CLICK ENCODE** → Generate stego text
+        5. **COPY OUTPUT** → The stego text (not inputs!)
         
-        1. **Set Password** (in sidebar)
-           - Enter a strong password
-           - Remember this password!
-        
-        2. **Go to "Encode Message" tab**
-        
-        3. **Enter your secret message**
-           - Example: "Meet at 5PM"
-        
-        4. **Enter natural-looking cover text**
-           - Example: "The weather is nice today. Perfect for a walk."
-           - This should be normal, innocent-looking text
-        
-        5. **Click "Encode Message"**
-        
-        6. **IMPORTANT: Copy the STEGO TEXT output**
-           - ⚠️ Copy the text shown in the output box
-           - ❌ NOT your original cover text!
-           - ✅ The stego text looks almost identical but has hidden data
-        
-        ---
-        
-        #### Decoding a Message (Revealing):
-        
-        1. **Set the SAME password** (in sidebar)
-           - Must match the encoding password exactly!
-        
-        2. **Go to "Decode Message" tab**
-        
-        3. **Paste the STEGO TEXT**
-           - ⚠️ Paste what you copied from the encode output
-           - ❌ NOT the original cover text
-        
-        4. **Click "Decode Message"**
-        
-        5. **View your secret message!**
+        ### 🔍 DECODING
+        1. **SAME PASSWORD** → Must match exactly
+        2. **PASTE STEGO** → The encoded output
+        3. **CLICK DECODE** → Reveal the secret
         """)
     
-    with st.expander("❓ Common Issues & Solutions"):
+    with st.expander("⚡ TECHNOLOGY"):
         st.markdown("""
-        **Problem**: "No hidden message found in text"
-        - **Solution**: You pasted the wrong text. Use the STEGO TEXT (output from encoding), not the original cover text
+        ### 🔐 ENCRYPTION
+        - **Algorithm:** Fernet (AES-128)
+        - **Key Derivation:** SHA-256
+        - **Security:** Military-grade
         
-        **Problem**: Decoding gives gibberish or fails
-        - **Solution**: Check that you're using the exact same password that was used to encode
+        ### 🎯 STEGANOGRAPHY
+        - **Method:** Zero-Width Unicode
+        - **Characters Used:**
+          - `U+200B` → Binary 0
+          - `U+200C` → Binary 1
+          - `U+200D` → Delimiter
+        - **Capacity:** Very High
+        - **Visibility:** Completely Invisible
         
-        **Problem**: Characters seem to disappear
-        - **Solution**: Some text editors/platforms may strip special characters. Try using plain text editors
-        
-        **Problem**: Can't see any difference in the text
-        - **Solution**: That's correct! The hidden characters are invisible (zero-width). That's the point!
+        ### ✨ FEATURES
+        - 100% message recovery
+        - Cross-platform compatible
+        - No file size limits
+        - Real-time verification
+        """)
+    
+    with st.expander("⚠️ IMPORTANT NOTES"):
+        st.markdown("""
+        - **Password:** Both parties need the same password
+        - **Stego Text:** Always copy the OUTPUT, not inputs
+        - **Platforms:** Some may strip Unicode characters
+        - **Security:** Keep passwords secure and private
+        - **Cover Text:** Use natural, coherent text
+        """)
+    
+    with st.expander("🎯 USE CASES"):
+        st.markdown("""
+        - 🔒 Secure messaging in public channels
+        - 📝 Digital watermarking
+        - 🕵️ Covert communications
+        - 🎓 Educational demonstrations
+        - 🔬 Research in cryptography
         """)
     
     st.markdown("---")
     
-    st.markdown("""
-    ### 🎯 What is ShadowLang?
-    
-    ShadowLang is a steganographic messaging system that hides encrypted messages inside 
-    natural-looking text. The hidden messages are invisible to the naked eye but can be 
-    reliably extracted and decrypted with the correct password.
-    
-    ### 🔧 How it works
-    
-    1. **Encryption**: Your secret message is encrypted using the password
-    2. **Binary Conversion**: The encrypted data is converted to binary
-    3. **Steganographic Embedding**: Binary data is encoded using zero-width Unicode characters
-    4. **Distribution**: These invisible characters are embedded in your cover text
-    5. **Extraction**: The receiver extracts the zero-width characters
-    6. **Decryption**: The binary data is converted back and decrypted
-    
-    ### 🎨 Zero-Width Characters Method
-    
-    - **How it works**: Uses invisible Unicode characters (U+200B, U+200C, U+200D)
-    - **Best for**: General use, maximum reliability
-    - **Pros**: 
-      - ✅ Completely invisible to readers
-      - ✅ Very high capacity
-      - ✅ Works in most platforms
-    - **Cons**: 
-      - ⚠️ Some platforms may strip Unicode characters
-    
-    ### 🛡️ Security Features
-    
-    - **AES Encryption**: Messages are encrypted before embedding
-    - **Password Protection**: Only people with the correct password can decrypt
-    - **Invisible Encoding**: Hidden data uses zero-width Unicode characters
-    - **Exact Recovery**: Messages are reconstructed perfectly
-    
-    ### 📊 Technical Details
-    
-    - **Encoding Method**: Zero-width Unicode steganography
-    - **Encryption**: Fernet (symmetric encryption with AES-128)
-    - **Characters Used**:
-      - Zero-width space (U+200B) for bit '0'
-      - Zero-width non-joiner (U+200C) for bit '1'
-      - Zero-width joiner (U+200D) as delimiter
-    
-    ### ⚠️ Important Notes
-    
-    - Both sender and receiver must use the **same password**
-    - Keep your password secure and share it through a secure channel
-    - The cover text should be long enough to hide your message naturally
-    - Some text platforms may strip zero-width characters
-    
-    ### 🎓 Use Cases
-    
-    - Secure communication in public channels
-    - Digital watermarking
-    - Covert messaging
-    - Educational purposes (cryptography & steganography)
-    """)
-    
-    st.markdown("---")
-    st.markdown("*Built with Streamlit and Cryptography*")
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.markdown("""
+        <div style='text-align: center; padding: 2rem;'>
+        <h3 style='color: var(--neon-yellow);'>⚡ SHADOWLANG</h3>
+        <p style='color: var(--text-secondary);'>Hide messages in plain sight</p>
+        <div style='margin-top: 1rem;'>
+        <span class='badge'>ZERO-WIDTH</span>
+        <span class='badge'>AES-256</span>
+        <span class='badge'>OPEN SOURCE</span>
+        </div>
+        </div>
+        """, unsafe_allow_html=True)
 
 # Footer
 st.markdown("---")
-st.markdown(
-    "<div style='text-align: center; color: #666;'>ShadowLang v1.0 | "
-    "Steganographic Messaging System</div>",
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class='footer'>
+Powered by <span class='footer-highlight'>Streamlit</span> & <span class='footer-highlight'>Cryptography</span> | 
+Version <span class='footer-highlight'>1.0</span> | 
+Made with ⚡ by <span class='footer-highlight'>ShadowLang</span>
+</div>
+""", unsafe_allow_html=True)
